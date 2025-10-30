@@ -1,0 +1,33 @@
+# Spring Configuration
+server:
+  port: 8090
+  servlet:
+    context-path: /email-service
+
+spring:
+  application:
+    name: email-service
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    cache: false
+
+# Elastic Email Configuration
+elastic:
+  email:
+    apikey: "A222EA7FBE26810E296B59BFFF4D1CCE989E1DFF0EEB203C694285ECCFB69EBC7A3E65F4F2B4F8CEE7EB3C365E7AA89D"
+    baseurl: "https://api.elasticemail.com/v4"
+    sender:
+      email: "contact@x-workz.in"
+      name: "Xworkz Team"
+
+# Logging
+logging:
+  level:
+    com.xworkz.weelytemplate: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

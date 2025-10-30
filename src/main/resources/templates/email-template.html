@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .responsive-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div><p th:utext="${emailBody}"></p>
+</div>
+<div th:if="${imageUrl != null}">
+    <img th:src="${imageUrl}" th:alt="${imageName}" class="responsive-image"/>
+</div>
+<div>
+    <div th:utext="${links}"></div>
+</div>
+
+<br>
+<br>
+<div>
+    <h4><u>Follow us on social media :</u></h4>
+    <div style="display: flex ; align-items: center; justify-content: flex-start ; justify-items: center; margin-top: -0.5rem; ">
+
+        <div style="padding-right: 0.5rem;">
+            <a target="_blank" href="https://www.instagram.com/xworkzraj">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Instagram_logo_2022.svg/330px-Instagram_logo_2022.svg.png" width="15rem" height="15rem" />
+            </a>
+        </div>
+
+        <div style="padding-right: 0.5rem;">
+            <a target="_blank" href="https://www.facebook.com/xworkzodc">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/2023_Facebook_icon.svg/250px-2023_Facebook_icon.svg.png" width="15rem" height="15rem" />
+            </a>
+        </div>
+        <div style="padding-right: 0.5rem;">
+            <a target="_blank" href="https://www.linkedin.com/company/x-workz-odc/">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/LinkedIn_icon.svg/108px-LinkedIn_icon.svg.png" width="15rem" height="15rem" />
+            </a>
+        </div>
+        <div style="padding-right: 0.5rem;">
+            <a target="_blank" href="https://g.page/r/Ca1Om88l9paLEAE/review">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Google_Favicon_2025.svg/330px-Google_Favicon_2025.svg.png" width="15rem" height="15rem" />
+            </a>
+        </div>
+        <div style="padding-right: 0.5rem;">
+            <a href="https://www.x-workz.in" target="_blank">
+                <img src="https://www.x-workz.in/Logo.png" width="15rem" height="15rem" />
+            </a>
+        </div>
+        <div style="padding-right: 0.5rem;">
+            <a target="_blank" href="https://whatsapp.com/channel/0029Va93NnOJ3jv2nJKE1b44">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/WhatsApp_Logo_green.svg/330px-WhatsApp_Logo_green.svg.png" width="15rem" height="15rem" />
+            </a>
+        </div>
+    </div>
+</div>
+
+<br>
+<div style="color:#2F4F4F">
+    <b>
+        <span>Thanks and Regards, </span> <br>
+        <span>X-workz Team</span> <br>
+        <span>9886971480</span> <br>
+        <img src="https://raw.githubusercontent.com/xworkzodc/newsfeed/master/logo.jpg" width="15%"/> <br>
+        <a href="https://www.x-workz.in">https://www.x-workz.in</a> <br>Rajajinagar|| BTM
+    </b>
+</div>
+</body>
+</html>
