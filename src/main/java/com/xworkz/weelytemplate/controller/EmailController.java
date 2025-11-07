@@ -4,7 +4,6 @@ import com.xworkz.weelytemplate.service.BulkEmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/email")
@@ -19,22 +18,25 @@ public class EmailController {
                                              @PathVariable(required = false, value = "") String subject,
                                              @RequestParam(required = false, value = "") String emailBody,
                                              @RequestParam(required = false, value = "") String links) {
-        System.out.println("EmailController - Bulk Email Endpoint Hit");
-        System.out.println("📸 Image URL: " + imageUrl);
-        System.out.println("📧 Subject: " + subject);
+        System.out.println("📧 Sending bulk emails with FORCED sender name: Xworkz Team");
         return bulkEmailService.sentBulkEmailToOldDatabase(subject, emailBody, imageUrl, links);
+    }
+
+    @GetMapping("/test-sender")
+    public ResponseEntity<String> testSenderIdentity() {
+        System.out.println("👤 Testing FORCED sender name...");
+        String result = bulkEmailService.testSenderIdentity();
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/check-sender")
+    public ResponseEntity<String> checkCurrentSender() {
+        String config = bulkEmailService.checkCurrentSender();
+        return ResponseEntity.ok(config);
     }
 
     @GetMapping("/test")
     public ResponseEntity<String> testApi() {
-        System.out.println("✅ Test endpoint called - API is working!");
-        return ResponseEntity.ok("🎉 Email Service API is working perfectly!");
-    }
-
-    @GetMapping("/test-connection")
-    public ResponseEntity<String> testElasticEmailConnection() {
-        System.out.println("🔗 Testing Elastic Email connection...");
-        String result = bulkEmailService.testElasticEmailConnection();
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok("✅ Email Service API is working!");
     }
 }

@@ -4,6 +4,7 @@ import com.xworkz.weelytemplate.configuration.ElasticEmailProperties;
 import com.xworkz.weelytemplate.repo.EmailRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.thymeleaf.TemplateEngine;
@@ -139,8 +140,6 @@ public class BulkEmailService {
         // Use the provided image URL
         context.setVariable("imageUrl", imageUrl);
 
-        System.out.println("✅ Using provided image URL: " + imageUrl);
-
         return templateEngine.process("email-template", context);
     }
 
@@ -149,44 +148,72 @@ public class BulkEmailService {
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("X-ElasticEmail-ApiKey", elasticEmailProperties.getApikey());
 
-        Map<String, Object> requestBody = new HashMap<>();
+        // Create the complete request payload
+        String requestBody = createEmailPayload(toEmail, subject, htmlContent);
 
-        // Recipients
-        Map<String, Object> recipients = new HashMap<>();
-        recipients.put("To", new String[]{toEmail});
-        requestBody.put("Recipients", recipients);
-
-        // Content
-        Map<String, Object> content = new HashMap<>();
-        content.put("From", elasticEmailProperties.getSender().getEmail());
-        content.put("FromName", elasticEmailProperties.getSender().getName());
-        content.put("Subject", subject != null ? subject : "Weekly Update from X-workz");
-
-        // Body
-        Map<String, Object> emailBody = new HashMap<>();
-        emailBody.put("ContentType", "HTML");
-        emailBody.put("Content", htmlContent);
-        content.put("Body", new Object[]{emailBody});
-
-        requestBody.put("Content", content);
-
-        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+        HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
 
         String apiUrl = elasticEmailProperties.getBaseurl() + SEND_EMAIL_ENDPOINT;
         ResponseEntity<String> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, String.class);
 
-        if (response.getStatusCode() != HttpStatus.OK && response.getStatusCode() != HttpStatus.ACCEPTED) {
-            throw new RuntimeException("Email API returned: " + response.getStatusCode() + " - " + response.getBody());
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.ACCEPTED) {
+            System.out.println(toEmail);
+        } else {
+            System.err.println("❌ Failed to send to " + toEmail + ": " + response.getStatusCode());
+            System.err.println("Response: " + response.getBody());
+            throw new RuntimeException("Email API returned: " + response.getStatusCode());
         }
-
-        System.out.println("✅ Email sent to: " + toEmail);
     }
 
-    // Test method to verify everything works
-    public String testElasticEmailConnection() {
+    private String createEmailPayload(String toEmail, String subject, String htmlContent) {
+        // Create a properly formatted JSON payload that Elastic Email expects
+        return String.format(
+                "{" +
+                        "  \"Recipients\": {" +
+                        "    \"To\": [\"%s\"]" +
+                        "  }," +
+                        "  \"Content\": {" +
+                        "    \"Body\": [{" +
+                        "      \"ContentType\": \"HTML\"," +
+                        "      \"Charset\": \"UTF-8\"," +
+                        "      \"Content\": %s" +
+                        "    }]," +
+                        "    \"From\": \"%s\"," +
+                        "    \"FromName\": \"%s\"," +
+                        "    \"Subject\": \"%s\"," +
+                        "    \"ReplyTo\": \"%s\"," +
+                        "    \"ReplyToName\": \"%s\"" +
+                        "  }," +
+                        "  \"Options\": {" +
+                        "    \"TransactionType\": \"Unknown\"" +
+                        "  }" +
+                        "}",
+                toEmail,
+                escapeJsonString(htmlContent),
+                "contact@x-workz.in",           // From email
+                "Xworkz Team",                  // From name - FORCE THIS
+                subject != null ? subject : "Update from Xworkz",
+                "contact@x-workz.in",           // ReplyTo email
+                "Xworkz Team"                   // ReplyTo name - FORCE THIS
+        );
+    }
+
+    private String escapeJsonString(String input) {
+        if (input == null) {
+            return null;
+        }
+        return "\"" + input.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t") + "\"";
+    }
+
+    // Test method with forced sender name
+    public String testSenderIdentity() {
         try {
             Context context = new Context();
-            context.setVariable("emailBody", "<h1>Connection Test</h1><p>Testing Elastic Email API connection.</p>");
+            context.setVariable("emailBody", "<h1>Sender Identity Test</h1><p>This email MUST show 'Xworkz Team' as sender.</p>");
             context.setVariable("imageName", "Test Image");
             context.setVariable("links", "");
             context.setVariable("imageUrl", "https://raw.githubusercontent.com/x-workzdev/weeklyTemplates/main/week1.jpg");
@@ -197,38 +224,70 @@ public class BulkEmailService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.set("X-ElasticEmail-ApiKey", elasticEmailProperties.getApikey());
 
-            Map<String, Object> requestBody = new HashMap<>();
+            String requestBody = String.format(
+                    "{" +
+                            "  \"Recipients\": {" +
+                            "    \"To\": [\"%s\"]" +
+                            "  }," +
+                            "  \"Content\": {" +
+                            "    \"Body\": [{" +
+                            "      \"ContentType\": \"HTML\"," +
+                            "      \"Charset\": \"UTF-8\"," +
+                            "      \"Content\": %s" +
+                            "    }]," +
+                            "    \"From\": \"%s\"," +
+                            "    \"FromName\": \"%s\"," +
+                            "    \"Subject\": \"%s\"," +
+                            "    \"ReplyTo\": \"%s\"," +
+                            "    \"ReplyToName\": \"%s\"" +
+                            "  }" +
+                            "}",
+                    elasticEmailProperties.getSender().getEmail(),
+                    escapeJsonString(htmlContent),
+                    "contact@x-workz.in",     // Hardcoded
+                    "Xworkz Team",            // Hardcoded - FORCE THE NAME
+                    "TEST: Sender Identity - Xworkz Team",
+                    "contact@x-workz.in",     // Hardcoded
+                    "Xworkz Team"             // Hardcoded
+            );
 
-            Map<String, Object> recipients = new HashMap<>();
-            recipients.put("To", new String[]{elasticEmailProperties.getSender().getEmail()});
-            requestBody.put("Recipients", recipients);
-
-            Map<String, Object> content = new HashMap<>();
-            content.put("From", elasticEmailProperties.getSender().getEmail());
-            content.put("FromName", elasticEmailProperties.getSender().getName());
-            content.put("Subject", "Elastic Email Connection Test");
-
-            Map<String, Object> emailBody = new HashMap<>();
-            emailBody.put("ContentType", "HTML");
-            emailBody.put("Content", htmlContent);
-            content.put("Body", new Object[]{emailBody});
-
-            requestBody.put("Content", content);
-
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
 
             String apiUrl = elasticEmailProperties.getBaseurl() + SEND_EMAIL_ENDPOINT;
             ResponseEntity<String> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, String.class);
 
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.ACCEPTED) {
-                return "✅ Elastic Email connection test passed! Test email sent.";
+                return "✅ Test email sent with FORCED sender name!\n" +
+                        "Please check if sender shows as 'Xworkz Team' (not 'contact')";
             } else {
-                return "❌ Elastic Email connection failed: " + response.getStatusCode() + " - " + response.getBody();
+                return "❌ Test failed: " + response.getStatusCode() + " - " + response.getBody();
             }
 
         } catch (Exception e) {
-            return "❌ Elastic Email connection test failed: " + e.getMessage();
+            return "❌ Test error: " + e.getMessage();
         }
+    }
+
+    public String checkCurrentSender() {
+        return "Current Sender Configuration:\n" +
+                "Email: " + elasticEmailProperties.getSender().getEmail() + "\n" +
+                "Name: " + elasticEmailProperties.getSender().getName() + "\n" +
+                "API Key: " + (elasticEmailProperties.getApikey() != null ? "✅ Set" : "❌ Missing");
+    }
+
+    @Async
+    public CompletableFuture<EmailSendResult> sendBulkEmailsAsync(List<String> emails, String subject,
+                                                                  String body, String imageUrl, String links) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return sendBulkEmailWithTracking(emails, subject, body, imageUrl, links);
+            } catch (Exception e) {
+                EmailSendResult result = new EmailSendResult();
+                result.setTotal(emails.size());
+                result.incrementFailureCount();
+                return result;
+            }
+        });
     }
 
     private static class EmailSendResult {
