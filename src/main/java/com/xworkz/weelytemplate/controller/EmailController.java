@@ -22,18 +22,18 @@ public class EmailController {
         return bulkEmailService.sentBulkEmailToOldDatabase(subject, emailBody, imageUrl, links);
     }
 
-    @GetMapping("/test-sender")
-    public ResponseEntity<String> testSenderIdentity() {
-        System.out.println("👤 Testing FORCED sender name...");
-        String result = bulkEmailService.testSenderIdentity();
-        return ResponseEntity.ok(result);
-    }
-
-    @GetMapping("/check-sender")
-    public ResponseEntity<String> checkCurrentSender() {
-        String config = bulkEmailService.checkCurrentSender();
-        return ResponseEntity.ok(config);
-    }
+//    @GetMapping("/test-sender")
+//    public ResponseEntity<String> testSenderIdentity() {
+//        System.out.println("👤 Testing FORCED sender name...");
+//        String result = bulkEmailService.testSenderIdentity();
+//        return ResponseEntity.ok(result);
+//    }
+//
+//    @GetMapping("/check-sender")
+//    public ResponseEntity<String> checkCurrentSender() {
+//        String config = bulkEmailService.checkCurrentSender();
+//        return ResponseEntity.ok(config);
+//    }
 
     @GetMapping("/test")
     public ResponseEntity<String> testApi() {

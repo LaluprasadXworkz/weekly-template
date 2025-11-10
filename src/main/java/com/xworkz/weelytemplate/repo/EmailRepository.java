@@ -35,12 +35,6 @@ public class EmailRepository {
 
             ClassPathResource resource = new ClassPathResource(EMAIL_CSV_FILE);
 
-//            if (!resource.exists()) {
-//                System.err.println("❌ CSV file not found: " + EMAIL_CSV_FILE);
-//                System.out.println("📋 Using default email list instead");
-//                return getDefaultEmails();
-//            }
-
             System.out.println("✅ CSV file found, reading emails...");
 
             BufferedReader reader = new BufferedReader(new InputStreamReader(resource.getInputStream()));
@@ -70,22 +64,9 @@ public class EmailRepository {
         } catch (Exception e) {
             System.err.println("❌ Error reading emails from CSV: " + e.getMessage());
             e.printStackTrace();
-//            return getDefaultEmails();
         }
 
         return emails;
-    }
-
-    private List<String> getDefaultEmails() {
-        System.out.println("⚠️ Using default fallback email list");
-        return List.of(
-                "testuser1@gmail.com",
-                "demo.user2@yahoo.com",
-                "sampleuser3@hotmail.com",
-                "xworkzdev4@gmail.com",
-                "laluprasadm.xworkz@gmail.com",
-                "laluprasad245527@gmail.com"
-        );
     }
 
     public int getTotalEmailCount() {
